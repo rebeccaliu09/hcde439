@@ -1,63 +1,79 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Light Garden · A6</title>
-<script src="https://cdn.jsdelivr.net/npm/p5@1.11.1/lib/p5.min.js"></script>
-<style>body{margin:0;background:#f6f4ef;color:#283e36;font-family:system-ui,sans-serif}main{max-width:760px;margin:40px auto;padding:24px}h1{font-size:42px;margin-bottom:8px}p{line-height:1.6}button{background:#285b47;color:white;border:0;border-radius:24px;padding:13px 22px;font:inherit;cursor:pointer;margin:6px 8px 6px 0}button:disabled{opacity:.4;cursor:default}#status{min-height:24px}#canvas{margin:20px 0;border-radius:24px;overflow:hidden}canvas{display:block;max-width:100%;height:auto!important}.readings{display:flex;gap:28px;flex-wrap:wrap}small{color:#566c61}</style></head>
-<body><main><small>HCDE 439 · A6 · Rebecca Liu</small><h1>Light Garden</h1><p>Change the light to move the sun. Hold the physical button to bloom the flower.<br>Use the buttons below to control the real LED.</p><button id="connect">Connect Arduino</button><p id="status" role="status">Not connected. Close the Arduino Serial Monitor before connecting.</p><div id="canvas"></div><div class="readings"><p>Light sensor: <strong id="light">—</strong> / 1023</p><p>Physical button: <strong id="button">—</strong></p><p>LED command: <strong id="led">—</strong></p></div><button id="on" disabled>LED ON</button><button id="off" disabled>LED OFF</button></main>
-<script>
-// Arduino sends one line in the form light,button at 9600 baud.
-let lightValue=0, buttonPressed=false, hasData=false;
-let port, reader, writer, connected=false;
-const statusEl=document.getElementById('status');
-const connectButton=document.getElementById('connect');
-function setup(){const c=createCanvas(720,360);c.parent('canvas');}
-function draw(){
- const level=hasData?constrain(lightValue/1023,0,1):0.5;
- background(lerpColor(color('#182c45'),color('#bfe3db'),level));
- noStroke();fill('#ffe49a');circle(85+level*550,160-level*100,64);
- fill('#699779');ellipse(360,400,950,280);
- stroke('#285b47');strokeWeight(9);line(360,290,360,205);noStroke();
- fill('#396e4c');ellipse(335,258,55,23);
- push();translate(360,199);const size=buttonPressed?56:29;
- fill(buttonPressed?'#f7a8bd':'#e3c6a8');
- for(let i=0;i<8;i++){push();rotate(i*TWO_PI/8);ellipse(0,-size*.68,size*.65,size);pop();}
- fill('#ffe49a');circle(0,0,buttonPressed?43:28);pop();
- fill('#ffffff');textSize(16);textAlign(CENTER);
- text(!hasData?'Connect Arduino to grow your garden':buttonPressed?'Button pressed · In bloom':'Hold the button to bloom',360,330);
-}
-function acceptLine(line){
- const match=line.trim().match(/^(\d+),([01])$/);if(!match)return;
- const value=Number(match[1]);if(value>1023)return;
- lightValue=value;buttonPressed=match[2]==='1';hasData=true;
- document.getElementById('light').textContent=lightValue;
- document.getElementById('button').textContent=buttonPressed?'Pressed':'Released';
- statusEl.textContent='Connected · Receiving Arduino data';
-}
-async function sendLED(on){
- if(!connected||!writer)return;
- try{await writer.write(new TextEncoder().encode(on?'1':'0'));document.getElementById('led').textContent=on?'ON':'OFF';}
- catch(error){statusEl.textContent='Could not send command: '+error.message;}
-}
-document.getElementById('on').onclick=()=>sendLED(true);
-document.getElementById('off').onclick=()=>sendLED(false);
-connectButton.onclick=async()=>{
- if(!('serial' in navigator)){statusEl.textContent='Web Serial is unavailable. Open this page in desktop Chrome or Edge on localhost or HTTPS.';return;}
- connectButton.disabled=true;
- try{
- port=await navigator.serial.requestPort();await port.open({baudRate:9600});connected=true;
- writer=port.writable.getWriter();reader=port.readable.getReader();
- document.getElementById('on').disabled=false;document.getElementById('off').disabled=false;
- statusEl.textContent='Port open · Waiting for Arduino data…';connectButton.textContent='Connected';
- let buffer='';const decoder=new TextDecoder();
- while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});let end;
- while((end=buffer.indexOf('\n'))>=0){acceptLine(buffer.slice(0,end));buffer=buffer.slice(end+1);}
- if(buffer.length>4096)buffer='';}
- }catch(error){statusEl.textContent=error.name==='NotFoundError'?'No port selected. Click Connect Arduino to try again.':'Connection error: '+error.message+'. Close Serial Monitor and try again.';}
- finally{
- connected=false;hasData=false;document.getElementById('on').disabled=true;document.getElementById('off').disabled=true;
- if(reader){reader.releaseLock();reader=null;}if(writer){writer.releaseLock();writer=null;}
- if(port){try{await port.close();}catch(error){}port=null;}
- connectButton.disabled=false;connectButton.textContent='Connect Arduino';
- if(statusEl.textContent.startsWith('Connected'))statusEl.textContent='Disconnected. Reconnect Arduino to continue.';
- }
-};
-</script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, maximum-scale=1.0" />
+
+    <title>Rebecca Liu's HCDE 439 Physical Computing Page!</title>
+
+    <link href="style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <h1>Rebecca Liu's HCDE 439 Physical Computing Page!</h1>
+
+    <div class="header">
+      <img src="Rebecca.jpeg" alt="Rebecca Liu" />
+      <p>
+        My name is Rebecca Liu, and I am an HCDE student interested in
+        human-computer interaction, AI, and physical computing. In HCDE 439,
+        I am excited to explore how digital experiences can connect with the
+        physical world.
+      </p>
+    </div>
+
+    <div class="grid">
+      <div class="assignment">
+        <a href="a1.html">
+          <h2>Assignment 1: Blink!</h2>
+          <img src="Rebecca.jpeg" alt="" />
+        </a>
+        <p>Assignment 1 was a panda!</p>
+      </div>
+
+      <div class="assignment">
+        <a href="a2.html">
+          <h2>Assignment 2: Fade!</h2>
+          <img src="Rebecca.jpeg" alt="" />
+        </a>
+        <p>Assignment 2 was a panda!</p>
+      </div>
+
+      <div class="assignment">
+        <a href="a3.html">
+          <h2>Assignment 3: Input Output!</h2>
+          <img src="a3_circuit.jpg" alt="Smart Blinds circuit" />
+        </a>
+        <p>A smart blinds prototype using a photoresistor, servo motor, and LED.</p>
+      </div>
+
+      <div class="assignment">
+        <a href="A4.html">
+          <h2>Assignment 4: Libraries!</h2>
+          <img src="a4_circuit.jpg" alt="Capacitive touch servo circuit" />
+        </a>
+        <p>A coin touch sensor that controls a servo.</p>
+      </div>
+
+      <div class="assignment">
+        <a href="A5.html">
+          <h2>Assignment 5: High(er) voltage and transistors!</h2>
+          <img
+            src="A5-LED-strip-schematic.png"
+            alt="Schematic of a touch-activated LED strip controlled by a MOSFET"
+          />
+        </a>
+        <p>Touching a coin fades a 12 V LED strip up to full brightness and back to standby.</p>
+      </div>
+
+      <div class="assignment">
+        <a href="final-proposal.html">
+          <h2>Final Project Proposal: Nudge</h2>
+          <img src="final_proposal.png" alt="Nudge final project proposal slide" />
+        </a>
+        <p>A desk buddy that shows my Canvas deadlines and turns to look at me when I pick up my phone.</p>
+      </div>
+
+      
+    </div>
+  </body>
+</html>
