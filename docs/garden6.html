@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<!-- Page language. -->
+<html lang="en">
+<head>
+  <!-- Text encoding. -->
+  <meta charset="UTF-8">
+
+  <!-- Fit the page to the screen. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Browser tab title. -->
+  <title>Light Garden</title>
+
+  <!-- p5.js draws the garden. -->
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.1/lib/p5.min.js"></script>
+</head>
+
+<!-- Basic page layout and colors. -->
+<body style="background:#f6f4ef;color:#283e36;font-family:Arial,sans-serif;max-width:760px;margin:40px auto;padding:24px;">
+  <!-- Course and name. -->
+  <p>HCDE 439 · A6 · Rebecca Liu</p>
+
+  <!-- Project title. -->
+  <h1>Light Garden</h1>
+
+  <!-- Interaction instructions. -->
+  <p>
+    Change the light to move the sun.
+    Hold the physical button to bloom the flower.
+    Use the buttons below to control the real LED.
+  </p>
+
+  <!-- Start the serial connection. -->
+  <button id="connect">Connect Arduino</button>
+
+  <!-- Connection status and error messages. -->
+  <p id="status" role="status">
+    Not connected. Close the Arduino Serial Monitor before connecting.
+  </p>
+
+  <!-- The garden canvas goes here. -->
+  <div id="canvas" style="overflow-x:auto;"></div>
+
+  <!-- Live light reading. -->
+  <p>Light sensor: <strong id="light">—</strong> / 1023</p>
+
+  <!-- Live physical-button state. -->
+  <p>Physical button: <strong id="button">—</strong></p>
+
+  <!-- Last LED command sent. -->
+  <p>LED command: <strong id="led">—</strong></p>
+
+  <!-- LED controls become available after connecting. -->
+  <button id="on" disabled>LED ON</button>
+
+  <!-- Separate control for turning the LED off. -->
+  <button id="off" disabled>LED OFF</button>
+
+  <!-- Return to the assignment page. -->
+  <p><a href="A6.html">Back to A6</a></p>
+
+  <!-- Garden animation and serial communication. -->
+  <script>
+    // Latest reading from A0.
+    let lightValue = 0;
+
+    // Whether the physical button is held down.
+    let buttonPressed = false;
+
+    // False until the first valid sensor message arrives.
+    let hasData = false;
+
+    // The USB serial port selected by the user.
+    let port = null;
+
+    // Incoming sensor data.
+    let reader = null;
+
+    // Outgoing LED commands.
+    let writer = null;
+
+    // Whether the port is currently open.
+    let connected = false;
+
+    // Paragraph for connection messages.
+    const statusEl = document.getElementById("status");
+
+    // Button that starts the connection.
+    const connectButton = document.getElementById("connect");
+
+    // Webpage LED-on control.
+    const onButton = document.getElementById("on");
+
+    // Webpage LED-off control.
+    const offButton = document.getElementById("off");
+
+    // p5.js runs this once at startup.
+    function setup() {
+      // Garden drawing area.
+      const canvas = createCanvas(720, 360);
+
+      // Place the drawing below the connection message.
+      canvas.parent("canvas");
+    }
+
+    // p5.js keeps redrawing with the latest sensor values.
+    function draw() {
+      // Convert 0–1023 to 0–1; use the midpoint before connecting.
+      const level = hasData ? constrain(lightValue / 1023, 0, 1) : 0.5;
+
+      // A higher reading makes the sky lighter.
+      background(lerpColor(color("#182c45"), color("#bfe3db"), level));
+
+      // No outlines around the sun or ground.
+      noStroke();
+
+      // Pale yellow sun.
+      fill("#ffe49a");
+
+      // Move the sun up and right as the reading increases.
+      circle(85 + level * 550, 160 - level * 100, 64);
+
+      // Green ground.
+      fill("#699779");
+
+      // A large ellipse makes the curved hill.
+      ellipse(360, 400, 950, 280);
+
+      // Dark green stem.
+      stroke("#285b47");
+
+      // Stem width in pixels.
+      strokeWeight(9);
+
+      // Stem from the ground to the flower.
+      line(360, 290, 360, 205);
+
+      // The leaf and petals do not need outlines.
+      noStroke();
+
+      // Leaf color.
+      fill("#396e4c");
+
+      // Leaf beside the stem.
+      ellipse(335, 258, 55, 23);
+
+      // Keep the flower's transformations separate from the rest.
+      push();
+
+      // Draw the petals around this center point.
+      translate(360, 199);
+
+      // Bigger petals when the physical button is pressed.
+      const petalSize = buttonPressed ? 56 : 29;
+
+      // Pink when pressed, muted beige when released.
+      fill(buttonPressed ? "#f7a8bd" : "#e3c6a8");
+
+      // Eight petals around the flower.
+      for (let i = 0; i < 8; i++) {
+        // Rotate each petal independently.
+        push();
+
+        // Space the petals evenly around a full turn.
+        rotate(i * TWO_PI / 8);
+
+        // Petal position and size relative to the flower center.
+        ellipse(0, -petalSize * 0.68, petalSize * 0.65, petalSize);
+
+        // Undo this petal's rotation.
+        pop();
+      }
+
+      // Yellow flower center.
+      fill("#ffe49a");
+
+      // The center grows along with the petals.
+      circle(0, 0, buttonPressed ? 43 : 28);
+
+      // Return to the original canvas coordinates.
+      pop();
+
+      // White instruction text.
+      fill("#ffffff");
+
+      // Text size in pixels.
+      textSize(16);
+
+      // Center the message below the garden.
+      textAlign(CENTER);
+
+      // Change the message with the connection and button state.
+      const message = !hasData ? "Connect Arduino to grow your garden" : buttonPressed ? "Button pressed · In bloom" : "Hold the button to bloom";
+
+      // Message position on the canvas.
+      text(message, 360, 330);
+    }
+
+    // Process one complete line from the Arduino.
+    function acceptLine(line) {
+      // Expected format: light reading, then button state.
+      const match = line.trim().match(/^(\d+),([01])$/);
+
+      // Ignore lines that do not match that format.
+      if (!match) {
+        // Nothing to update from this line.
+        return;
+      }
+
+      // Convert the light reading from text to a number.
+      const value = Number(match[1]);
+
+      // The Uno's analog reading cannot exceed 1023.
+      if (value > 1023) {
+        // Ignore an out-of-range reading.
+        return;
+      }
+
+      // Update the light value used by draw().
+      lightValue = value;
+
+      // The Arduino sends 1 when the button is pressed.
+      buttonPressed = match[2] === "1";
+
+      // The garden can now use live readings.
+      hasData = true;
+
+      // Display the light value beside the canvas.
+      document.getElementById("light").textContent = lightValue;
+
+      // Display the physical-button state.
+      document.getElementById("button").textContent = buttonPressed ? "Pressed" : "Released";
+
+      // Confirm that data is arriving.
+      statusEl.textContent = "Connected · Receiving Arduino data";
+    }
+
+    // Send one LED command to the Arduino.
+    async function sendLED(on) {
+      // Commands need an open port and a writer.
+      if (!connected || !writer) {
+        // Skip the command if disconnected.
+        return;
+      }
+
+      // Serial writes can fail if the USB connection is lost.
+      try {
+        // The Arduino expects character 1 for ON or 0 for OFF.
+        await writer.write(new TextEncoder().encode(on ? "1" : "0"));
+
+        // This label reports the command, not a measured LED state.
+        document.getElementById("led").textContent = on ? "ON" : "OFF";
+      } catch (error) {
+        // Keep the error visible on the page.
+        statusEl.textContent = "Could not send command: " + error.message;
+      }
+    }
+
+    // Send ON when the webpage button is clicked.
+    onButton.onclick = () => sendLED(true);
+
+    // Send OFF when the webpage button is clicked.
+    offButton.onclick = () => sendLED(false);
+
+    // A user click starts the port-permission request.
+    connectButton.onclick = async () => {
+      // Check for browser support before requesting a port.
+      if (!("serial" in navigator)) {
+        // Explain which environment supports this connection.
+        statusEl.textContent = "Web Serial is unavailable. Use desktop Chrome or Edge on localhost or HTTPS.";
+
+        // Stop if Web Serial is unavailable.
+        return;
+      }
+
+      // Prevent overlapping connection attempts.
+      connectButton.disabled = true;
+
+      // Handle port selection, opening, and reading together.
+      try {
+        // Let the user choose the Arduino USB port.
+        port = await navigator.serial.requestPort();
+
+        // Match Serial.begin(9600) in the firmware.
+        await port.open({ baudRate: 9600 });
+
+        // The serial port is now open.
+        connected = true;
+
+        // Writer for commands sent to the Arduino.
+        writer = port.writable.getWriter();
+
+        // Reader for data sent by the Arduino.
+        reader = port.readable.getReader();
+
+        // Allow LED-on commands.
+        onButton.disabled = false;
+
+        // Allow LED-off commands.
+        offButton.disabled = false;
+
+        // The Arduino may reset briefly when the port opens.
+        statusEl.textContent = "Port open · Waiting for Arduino data…";
+
+        // Indicate that the port has opened.
+        connectButton.textContent = "Connected";
+
+        // Keep partial messages until the rest arrives.
+        let buffer = "";
+
+        // Decode serial bytes as text.
+        const decoder = new TextDecoder();
+
+        // Read until the stream ends or an error occurs.
+        while (true) {
+          // Wait for the next available bytes.
+          const { value, done } = await reader.read();
+
+          // A finished stream means there is no more data.
+          if (done) {
+            // Stop reading.
+            break;
+          }
+
+          // Add this chunk to any unfinished message.
+          buffer += decoder.decode(value, { stream: true });
+
+          // Each newline marks the end of a message.
+          let newlineIndex = buffer.indexOf("\n");
+
+          // One chunk may contain several complete messages.
+          while (newlineIndex >= 0) {
+            // Parse the first complete message.
+            acceptLine(buffer.slice(0, newlineIndex));
+
+            // Keep the text after that message.
+            buffer = buffer.slice(newlineIndex + 1);
+
+            // Check for another complete message.
+            newlineIndex = buffer.indexOf("\n");
+          }
+
+          // Avoid an unlimited buffer if data has no newlines.
+          if (buffer.length > 4096) {
+            // Discard the malformed unfinished message.
+            buffer = "";
+          }
+        }
+      } catch (error) {
+        // Distinguish a cancelled port selection from a connection error.
+        statusEl.textContent = error.name === "NotFoundError" ? "No port selected. Try connecting again." : "Connection error: " + error.message + " Close Serial Monitor and try again.";
+      } finally {
+        // Reset the connection state when reading stops.
+        connected = false;
+
+        // Return the garden to its preview.
+        hasData = false;
+
+        // Block ON commands while disconnected.
+        onButton.disabled = true;
+
+        // Block OFF commands while disconnected.
+        offButton.disabled = true;
+
+        // Release the reader if one was created.
+        if (reader) {
+          // Unlock the incoming stream before closing the port.
+          reader.releaseLock();
+
+          // Remove the old reader reference.
+          reader = null;
+        }
+
+        // Release the writer if one was created.
+        if (writer) {
+          // Unlock the outgoing stream before closing the port.
+          writer.releaseLock();
+
+          // Remove the old writer reference.
+          writer = null;
+        }
+
+        // Close the selected port if it is still available.
+        if (port) {
+          // A disconnected device may already have closed the port.
+          try {
+            // Finish closing the serial connection.
+            await port.close();
+          } catch (error) {
+            // Keep cleanup details in the browser console.
+            console.debug("Port cleanup:", error);
+          }
+
+          // Remove the old port reference.
+          port = null;
+        }
+
+        // Allow the user to reconnect.
+        connectButton.disabled = false;
+
+        // Restore the original button label.
+        connectButton.textContent = "Connect Arduino";
+
+        // Replace connection messages that are no longer current.
+        if (statusEl.textContent.startsWith("Connected") || statusEl.textContent.startsWith("Port open")) {
+          // Show that the connection ended.
+          statusEl.textContent = "Disconnected. Reconnect Arduino to continue.";
+        }
+      }
+    };
+  </script>
+</body>
+</html>
