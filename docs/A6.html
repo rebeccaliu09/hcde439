@@ -1,1 +1,509 @@
+<!DOCTYPE html>
+<!-- Set the page language. -->
+<html lang="en">
+<head>
+  <!-- Use UTF-8 text encoding. -->
+  <meta charset="UTF-8">
 
+  <!-- Fit the page to the screen width. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Set the browser tab title. -->
+  <title>A6: Light Garden — Rebecca Liu</title>
+
+  <!-- Style the documentation page. -->
+  <style>
+    /* Set the page colors and font. */
+    body {
+      margin: 0;
+      background: #f6f4ef;
+      color: #283e36;
+      font-family: Arial, sans-serif;
+      line-height: 1.7;
+    }
+
+    /* Keep the content readable on wide screens. */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px 70px;
+    }
+
+    /* Size the main title. */
+    h1 {
+      font-size: 38px;
+      line-height: 1.2;
+    }
+
+    /* Separate the documentation sections. */
+    h2 {
+      margin-top: 40px;
+    }
+
+    /* Use a darker green for links. */
+    a {
+      color: #285b47;
+    }
+
+    /* Keep figures aligned with the text. */
+    figure {
+      margin: 24px 0;
+    }
+
+    /* Keep images and video within the page. */
+    img,
+    video {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+    }
+
+    /* Make captions slightly smaller than body text. */
+    figcaption {
+      margin-top: 10px;
+      color: #53665e;
+      font-size: 14px;
+    }
+
+    /* Allow long code lines to scroll horizontally. */
+    pre {
+      padding: 20px;
+      overflow-x: auto;
+      background: #e8ece6;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      tab-size: 2;
+    }
+
+    /* Use a monospace font for code. */
+    code {
+      font-family: Consolas, monospace;
+    }
+
+    /* Make the project link easy to find. */
+    .project-link {
+      display: inline-block;
+      padding: 10px 22px;
+      background: #285b47;
+      color: white;
+      border-radius: 24px;
+      text-decoration: none;
+    }
+
+    /* Separate calculation examples from the surrounding text. */
+    .calculation {
+      padding: 12px 16px;
+      background: #e8ece6;
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Hold the assignment documentation. -->
+  <main>
+    <!-- Identify the course and author. -->
+    <p>HCDE 439 · Rebecca Liu</p>
+
+    <!-- Show the assignment title. -->
+    <h1>A6: Talking to the Web</h1>
+
+    <!-- Introduce the project. -->
+    <h2>Light Garden</h2>
+
+    <!-- Describe the overall interaction. -->
+    <p>
+      For this assignment, I connected an Arduino circuit to a small
+      interactive garden made with p5.js. The circuit uses a light sensor
+      and a pushbutton as inputs, and an LED as an output.
+    </p>
+
+    <!-- Explain what each input and output does. -->
+    <p>
+      Covering or uncovering the light sensor changes the sky color and
+      moves the sun. Holding the physical button makes the flower larger
+      and changes its color. Two buttons on the webpage turn the physical
+      LED on and off.
+    </p>
+
+    <!-- Open the interactive project without replacing the documentation. -->
+    <p>
+      <a
+        class="project-link"
+        href="garden6.html"
+        target="_blank"
+        rel="noopener"
+      >Open Light Garden</a>
+    </p>
+
+    <!-- Introduce the circuit schematic. -->
+    <h2>Circuit Schematic</h2>
+
+    <!-- Show the schematic and explain the wiring. -->
+    <figure>
+      <!-- Load the schematic from the same folder. -->
+      <img
+        src="schematic.png"
+        alt="Schematic of the light sensor on A0, pushbutton on D2, and LED on D9."
+      >
+
+      <!-- Explain the three parts of the circuit. -->
+      <figcaption>
+        The light sensor and a 10 kΩ resistor form a voltage divider
+        connected to A0. The pushbutton connects D2 to ground and uses
+        the internal pull-up resistor. D9 connects to the LED through
+        a 330 Ω resistor, and the LED cathode connects to ground.
+      </figcaption>
+    </figure>
+
+    <!-- Explain the light-sensor wiring choice. -->
+    <p>
+      The light sensor connects between 5V and A0. The 10 kΩ resistor
+      connects between A0 and GND. This turns changes in the sensor's
+      resistance into changes in voltage that the Arduino can read.
+    </p>
+
+    <!-- Explain the button wiring choice. -->
+    <p>
+      I used INPUT_PULLUP for the button, so no external pull-up
+      resistor is needed. D2 reads HIGH when the button is released
+      and LOW when it is pressed.
+    </p>
+
+    <!-- Explain the LED wiring choice. -->
+    <p>
+      The 330 Ω resistor limits the current through the LED. The
+      LED anode faces the resistor and D9, while its cathode connects
+      to GND.
+    </p>
+
+    <!-- Introduce the actual circuit photograph. -->
+    <h2>Physical Circuit</h2>
+
+    <!-- Show the assembled circuit. -->
+    <figure>
+      <!-- Load the actual breadboard photograph. -->
+      <img
+        src="circuit6.jpg"
+        alt="My assembled Arduino Uno and breadboard circuit."
+      >
+
+      <!-- Explain the photograph. -->
+      <figcaption>
+        The assembled circuit uses A0 for the light sensor, D2 for
+        the button, and D9 for the LED. All components share the
+        Arduino ground. The USB cable supplies power and carries
+        serial messages between the Arduino and computer.
+      </figcaption>
+    </figure>
+
+    <!-- Introduce the operation video. -->
+    <h2>Demo</h2>
+
+    <!-- Show the recorded demonstration. -->
+    <figure>
+      <!-- Provide playback controls for the original video. -->
+      <video controls playsinline preload="metadata">
+        <!-- Load the demonstration video. -->
+        <source src="demo6.MOV">
+
+        <!-- Offer a direct link if embedded playback is unavailable. -->
+        <a href="demo6.MOV">Open the demonstration video</a>
+      </video>
+
+      <!-- Explain the interactions shown in the recording. -->
+      <figcaption>
+        The demo shows the light sensor changing the sky and sun,
+        the physical button changing the flower, and the webpage
+        buttons turning the external LED on and off.
+      </figcaption>
+    </figure>
+
+    <!-- Keep a direct video link available. -->
+    <p>
+      <a href="demo6.MOV">Open or download the video</a>
+    </p>
+
+    <!-- Explain the serial connection. -->
+    <h2>How It Works</h2>
+
+    <!-- Describe the browser connection and baud rate. -->
+    <p>
+      The webpage uses Web Serial to connect to the Arduino through
+      USB. Clicking Connect Arduino opens a port-selection window.
+      The webpage opens the selected port at 9600 baud, matching
+      Serial.begin(9600) in the Arduino code.
+    </p>
+
+    <!-- Describe the incoming data format. -->
+    <p>
+      The Arduino sends messages such as <code>597,0</code>, with
+      one message per line. The first number is the light reading.
+      The second is the button state: 1 means pressed and 0 means
+      released.
+    </p>
+
+    <!-- Explain why incoming text is buffered. -->
+    <p>
+      Serial data can arrive in pieces, so the webpage keeps incoming
+      text in a buffer until a complete line arrives. It then
+      separates the two readings and updates the garden. The p5.js
+      setup() function creates the canvas, and draw() redraws it
+      using the latest readings.
+    </p>
+
+    <!-- Describe outgoing commands. -->
+    <p>
+      Clicking LED ON sends the character <code>'1'</code>.
+      Clicking LED OFF sends <code>'0'</code>. The Arduino reads
+      each character and changes D9 to HIGH or LOW. The LED label
+      on the webpage shows the command sent; it does not measure
+      the physical LED.
+    </p>
+
+    <!-- Introduce the numerical explanations. -->
+    <h2>Calculations</h2>
+
+    <!-- Explain the analog conversion. -->
+    <h3>Analog readings</h3>
+
+    <!-- Describe the ADC range and its units. -->
+    <p>
+      The Uno's 10-bit analog converter has 2¹⁰ = 1024 possible
+      readings, numbered 0–1023. With the default nominal 5V
+      reference, the input voltage can be estimated as:
+    </p>
+
+    <!-- Show the voltage calculation. -->
+    <p class="calculation">
+      Voltage ≈ analog reading × 5 / 1023<br>
+      For a reading of 597:<br>
+      597 × 5 / 1023 ≈ 2.92V
+    </p>
+
+    <!-- Clarify what the sensor values represent. -->
+    <p>
+      These values represent voltage, not calibrated light
+      intensity in lux.
+    </p>
+
+    <!-- Explain the divider equation. -->
+    <h3>Light-sensor voltage divider</h3>
+
+    <!-- Identify the arrangement used by the formula. -->
+    <p>
+      With the light sensor connected to 5V and the 10 kΩ resistor
+      connected to ground:
+    </p>
+
+    <!-- Show the divider equation. -->
+    <p class="calculation">
+      Vout = 5 × 10,000 / (Rlight + 10,000)
+    </p>
+
+    <!-- Relate resistance changes to the observed reading. -->
+    <p>
+      More light lowers the light sensor's resistance, raising the
+      voltage at A0. Covering the sensor raises its resistance and
+      lowers the reading.
+    </p>
+
+    <!-- Explain the LED current estimate. -->
+    <h3>LED current</h3>
+
+    <!-- State the assumptions for the calculation. -->
+    <p>
+      Assuming a red LED forward voltage of approximately 2V and
+      a nominal 5V output, the estimated current through the
+      330 Ω resistor is:
+    </p>
+
+    <!-- Show Ohm's law applied to the circuit. -->
+    <p class="calculation">
+      I = (5 − 2) / 330<br>
+      I ≈ 0.0091A = 9.1mA
+    </p>
+
+    <!-- Explain the limits of the estimate. -->
+    <p>
+      The actual current depends on the LED's forward voltage
+      and the Arduino output voltage.
+    </p>
+
+    <!-- Explain the visual mapping. -->
+    <h3>Mapping the readings</h3>
+
+    <!-- Explain normalization. -->
+    <p>
+      The webpage divides the light reading by 1023 and constrains
+      the result to 0–1. This value controls the blend between
+      the dark and light sky colors.
+    </p>
+
+    <!-- Show the sun-position formulas. -->
+    <p class="calculation">
+      level = lightValue / 1023<br>
+      sun x = 85 + level × 550<br>
+      sun y = 160 − level × 100
+    </p>
+
+    <!-- Explain the chosen visual dimensions. -->
+    <p>
+      These positions keep the sun inside the 720 × 360 canvas.
+      Holding the button changes the petal size from 29 to
+      56 pixels. These sizes are visual choices that make the
+      button's two states easy to see.
+    </p>
+
+    <!-- Explain the firmware delay. -->
+    <h3>Update rate</h3>
+
+    <!-- Relate the delay to messages per second. -->
+    <p>
+      The Arduino waits 50 milliseconds between messages.
+      1000 / 50 gives approximately 20 updates per second.
+      The actual rate is slightly lower because reading and
+      sending the data also takes time.
+    </p>
+
+    <!-- Introduce the firmware snippet. -->
+    <h2>Arduino Code</h2>
+
+    <!-- Display the complete firmware as escaped text. -->
+    <pre><code>// Read the voltage divider from A0.
+const int lightPin = A0;
+
+// Read the physical button from D2.
+const int buttonPin = 2;
+
+// Control the external LED from D9.
+const int ledPin = 9;
+
+// Set up the circuit and serial connection.
+void setup() {
+  // Keep D2 HIGH until the button connects it to ground.
+  pinMode(buttonPin, INPUT_PULLUP);
+
+  // Use D9 to control the LED.
+  pinMode(ledPin, OUTPUT);
+
+  // Leave the LED off when the Arduino starts.
+  digitalWrite(ledPin, LOW);
+
+  // Use the same baud rate as the webpage.
+  Serial.begin(9600);
+}
+
+// Read commands and send the latest sensor values.
+void loop() {
+  // Check whether the webpage has sent a character.
+  if (Serial.available() &gt; 0) {
+    // Read the next character.
+    int command = Serial.read();
+
+    // Treat the character 1 as an ON command.
+    if (command == '1') {
+      // Turn the external LED on.
+      digitalWrite(ledPin, HIGH);
+    }
+
+    // Treat the character 0 as an OFF command.
+    if (command == '0') {
+      // Turn the external LED off.
+      digitalWrite(ledPin, LOW);
+    }
+  }
+
+  // Send the light reading first.
+  Serial.print(analogRead(lightPin));
+
+  // Separate the two values with a comma.
+  Serial.print(',');
+
+  // Send 1 when pressed or 0 when released, followed by a newline.
+  Serial.println(digitalRead(buttonPin) == LOW);
+
+  // Wait 50 milliseconds before sending the next reading.
+  delay(50);
+}</code></pre>
+
+    <!-- Introduce the webpage code. -->
+    <h2>p5.js and Web Serial Code</h2>
+
+    <!-- Explain where the displayed code comes from. -->
+    <p>
+      This JavaScript is included inside
+      <a href="garden6.html">garden6.html</a>.
+      The code below is loaded from that file.
+    </p>
+
+    <!-- Show the actual JavaScript used by the interactive page. -->
+    <pre><code id="web-code">Loading the project code…</code></pre>
+
+    <!-- Introduce the assistance disclosure. -->
+    <h2>Assistance</h2>
+
+    <!-- Describe the assistance used for this version. -->
+    <p>
+      ChatGPT helped with the webpage visuals and animation,
+      the initial Web Serial code, code comments, and documentation.
+      I assembled the circuit, tested the interactions, and
+      recorded the demo.
+    </p>
+  </main>
+
+  <!-- Read the actual project source for the code display. -->
+  <script>
+    // Load the JavaScript from the interactive HTML file.
+    async function showProjectCode() {
+      // Find the code block on this documentation page.
+      const codeBlock = document.getElementById("web-code");
+
+      // Try to load the project from the same website.
+      try {
+        // Request the interactive HTML file.
+        const response = await fetch("garden6.html");
+
+        // Check that the file was found.
+        if (!response.ok) {
+          // Report a missing file or other HTTP error.
+          throw new Error("Could not load garden6.html.");
+        }
+
+        // Read the HTML as text.
+        const source = await response.text();
+
+        // Parse the HTML without running its scripts.
+        const project = new DOMParser().parseFromString(source, "text/html");
+
+        // Find inline scripts containing the project code.
+        const scripts = Array.from(project.querySelectorAll("script:not([src])"));
+
+        // Keep scripts containing JavaScript rather than data.
+        const projectScripts = scripts.filter((script) => !script.type || script.type === "text/javascript" || script.type === "application/javascript" || script.type === "module");
+
+        // Join the inline JavaScript into one code listing.
+        const code = projectScripts.map((script) => script.textContent.trim()).join("\n\n");
+
+        // Check that the interactive file contains inline code.
+        if (!code) {
+          // Explain why there is no code to display.
+          throw new Error("No inline JavaScript was found in garden6.html.");
+        }
+
+        // Show the code as text without executing it.
+        codeBlock.textContent = code;
+      } catch (error) {
+        // Explain the problem and the need to view the hosted page.
+        codeBlock.textContent = error.message + "\nUpload A6.html and garden6.html to the same website folder, then open the published A6 page.";
+      }
+    }
+
+    // Fill the code block after the page elements have loaded.
+    showProjectCode();
+  </script>
+</body>
+</html>
