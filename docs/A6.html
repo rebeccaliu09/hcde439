@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<!-- Set the page language. -->
+
 <html lang="en">
 <head>
-  <!-- Use UTF-8 text encoding. -->
+
   <meta charset="UTF-8">
 
-  <!-- Fit the page to the screen width. -->
+
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <!-- Set the browser tab title. -->
+
   <title>A6: Light Garden — Rebecca Liu</title>
 
-  <!-- Style the documentation page. -->
+
   <style>
     /* Set the page colors and font. */
     body {
@@ -103,25 +103,24 @@
 </head>
 
 <body>
-  <!-- Hold the assignment documentation. -->
+
   <main>
-    <!-- Identify the course and author. -->
+
     <p>HCDE 439 · Rebecca Liu</p>
 
-    <!-- Show the assignment title. -->
+
     <h1>A6: Talking to the Web</h1>
 
-    <!-- Introduce the project. -->
+
     <h2>Light Garden</h2>
 
-    <!-- Describe the overall interaction. -->
+
     <p>
       For this assignment, I connected an Arduino circuit to a small
       interactive garden made with p5.js. The circuit uses a light sensor
       and a pushbutton as inputs, and an LED as an output.
     </p>
 
-    <!-- Explain what each input and output does. -->
     <p>
       Covering or uncovering the light sensor changes the sky color and
       moves the sun. Holding the physical button makes the flower larger
@@ -129,7 +128,7 @@
       LED on and off.
     </p>
 
-    <!-- Open the interactive project without replacing the documentation. -->
+
     <p>
       <a
         class="project-link"
@@ -139,18 +138,18 @@
       >Open Light Garden</a>
     </p>
 
-    <!-- Introduce the circuit schematic. -->
+
     <h2>Circuit Schematic</h2>
 
-    <!-- Show the schematic and explain the wiring. -->
+
     <figure>
-      <!-- Load the schematic from the same folder. -->
+
       <img
         src="schematic6.png"
         alt="Schematic of the light sensor on A0, pushbutton on D2, and LED on D9."
       >
 
-      <!-- Explain the three parts of the circuit. -->
+
       <figcaption>
         The light sensor and a 10 kΩ resistor form a voltage divider
         connected to A0. The pushbutton connects D2 to ground and uses
@@ -159,33 +158,33 @@
       </figcaption>
     </figure>
 
-    <!-- Explain the light-sensor wiring choice. -->
+
     <p>
       The light sensor connects between 5V and A0. The 10 kΩ resistor
       connects between A0 and GND. This turns changes in the sensor's
       resistance into changes in voltage that the Arduino can read.
     </p>
 
-    <!-- Explain the button wiring choice. -->
+
     <p>
       I used INPUT_PULLUP for the button, so no external pull-up
       resistor is needed. D2 reads HIGH when the button is released
       and LOW when it is pressed.
     </p>
 
-    <!-- Explain the LED wiring choice. -->
+
     <p>
       The 330 Ω resistor limits the current through the LED. The
       LED anode faces the resistor and D9, while its cathode connects
       to GND.
     </p>
 
-    <!-- Introduce the actual circuit photograph. -->
+
     <h2>Physical Circuit</h2>
 
-    <!-- Show the assembled circuit. -->
+
     <figure>
-      <!-- Load the actual breadboard photograph. -->
+
       <img
         src="circuit6.jpg"
         alt="My assembled Arduino Uno and breadboard circuit."
@@ -205,7 +204,7 @@
     <figure>
 
       <video controls playsinline preload="metadata">
-        <!-- Load the demonstration video. -->
+
         <source src="demo6.mp4" type="video/mp4">
 
 
@@ -222,7 +221,7 @@
 
     <h2>How It Works</h2>
 
-    <!-- Describe the browser connection and baud rate. -->
+
     <p>
       The webpage uses Web Serial to connect to the Arduino through
       USB. Clicking Connect Arduino opens a port-selection window.
@@ -230,7 +229,7 @@
       Serial.begin(9600) in the Arduino code.
     </p>
 
-    <!-- Describe the incoming data format. -->
+
     <p>
       The Arduino sends messages such as <code>597,0</code>, with
       one message per line. The first number is the light reading.
@@ -238,7 +237,7 @@
       released.
     </p>
 
-    <!-- Explain why incoming text is buffered. -->
+
     <p>
       Serial data can arrive in pieces, so the webpage keeps incoming
       text in a buffer until a complete line arrives. It then
@@ -247,7 +246,7 @@
       using the latest readings.
     </p>
 
-    <!-- Describe outgoing commands. -->
+
     <p>
       Clicking LED ON sends the character <code>'1'</code>.
       Clicking LED OFF sends <code>'0'</code>. The Arduino reads
@@ -256,86 +255,85 @@
       the physical LED.
     </p>
 
-    <!-- Introduce the numerical explanations. -->
+
     <h2>Calculations</h2>
 
-    <!-- Explain the analog conversion. -->
+
     <h3>Analog readings</h3>
 
-    <!-- Describe the ADC range and its units. -->
+
     <p>
       The Uno's 10-bit analog converter has 2¹⁰ = 1024 possible
       readings, numbered 0–1023. With the default nominal 5V
       reference, the input voltage can be estimated as:
     </p>
 
-    <!-- Show the voltage calculation. -->
+
     <p class="calculation">
       Voltage ≈ analog reading × 5 / 1023<br>
       For a reading of 597:<br>
       597 × 5 / 1023 ≈ 2.92V
     </p>
 
-    <!-- Clarify what the sensor values represent. -->
+
     <p>
       These values represent voltage, not calibrated light
       intensity in lux.
     </p>
 
-    <!-- Explain the divider equation. -->
+
     <h3>Light-sensor voltage divider</h3>
 
-    <!-- Identify the arrangement used by the formula. -->
+
     <p>
       With the light sensor connected to 5V and the 10 kΩ resistor
       connected to ground:
     </p>
 
-    <!-- Show the divider equation. -->
+
     <p class="calculation">
       Vout = 5 × 10,000 / (Rlight + 10,000)
     </p>
 
-    <!-- Relate resistance changes to the observed reading. -->
+
     <p>
       More light lowers the light sensor's resistance, raising the
       voltage at A0. Covering the sensor raises its resistance and
       lowers the reading.
     </p>
 
-    <!-- Explain the LED current estimate. -->
+
     <h3>LED current</h3>
 
-    <!-- State the assumptions for the calculation. -->
+
     <p>
       Assuming a red LED forward voltage of approximately 2V and
       a nominal 5V output, the estimated current through the
       330 Ω resistor is:
     </p>
 
-    <!-- Show Ohm's law applied to the circuit. -->
+
     <p class="calculation">
       I = (5 − 2) / 330<br>
       I ≈ 0.0091A = 9.1mA
     </p>
 
-    <!-- Explain the limits of the estimate. -->
+
     <p>
       The actual current depends on the LED's forward voltage
       and the Arduino output voltage.
     </p>
 
-    <!-- Explain the visual mapping. -->
     <h3>Mapping the readings</h3>
 
-    <!-- Explain normalization. -->
+
     <p>
       The webpage divides the light reading by 1023 and constrains
       the result to 0–1. This value controls the blend between
       the dark and light sky colors.
     </p>
 
-    <!-- Show the sun-position formulas. -->
+
     <p class="calculation">
       level = lightValue / 1023<br>
       sun x = 85 + level × 550<br>
