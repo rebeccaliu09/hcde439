@@ -340,7 +340,7 @@
       sun y = 160 − level × 100
     </p>
 
-    <!-- Explain the chosen visual dimensions. -->
+
     <p>
       These positions keep the sun inside the 720 × 360 canvas.
       Holding the button changes the petal size from 29 to
@@ -348,10 +348,10 @@
       button's two states easy to see.
     </p>
 
-    <!-- Explain the firmware delay. -->
+
     <h3>Update rate</h3>
 
-    <!-- Relate the delay to messages per second. -->
+
     <p>
       The Arduino waits 50 milliseconds between messages.
       1000 / 50 gives approximately 20 updates per second.
@@ -359,10 +359,10 @@
       sending the data also takes time.
     </p>
 
-    <!-- Introduce the firmware snippet. -->
+
     <h2>Arduino Code</h2>
 
-    <!-- Display the complete firmware as escaped text. -->
+
     <pre><code>// Read the voltage divider from A0.
 const int lightPin = A0;
 
@@ -420,29 +420,29 @@ void loop() {
   delay(50);
 }</code></pre>
 
-    <!-- Introduce the webpage code. -->
+
     <h2>p5.js and Web Serial Code</h2>
 
-    <!-- Explain where the displayed code comes from. -->
+
     <p>
       This JavaScript is included inside
       <a href="garden6.html">garden6.html</a>.
       The code below is loaded from that file.
     </p>
 
-    <!-- Show the actual JavaScript used by the interactive page. -->
+
     <pre><code id="web-code">Loading the project code…</code></pre>
 
-    <!-- Introduce the assistance disclosure. -->
+
     <h2>Assistance</h2>
 
-    <!-- Describe the assistance used for this version. -->
+
     <p>
       ChatGPT helped with the webpage visuals and animation.
     </p>
   </main>
 
-  <!-- Read the actual project source for the code display. -->
+
   <script>
     // Load the JavaScript from the interactive HTML file.
     async function showProjectCode() {
