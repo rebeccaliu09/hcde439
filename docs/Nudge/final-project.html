@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HCDE 439 Final Project - Rebecca Liu</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 820px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.6;
+      color: #222;
+    }
+
+    figure {
+      margin: 20px 0;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+    }
+
+    pre {
+      background: #f4f4f4;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 14px;
+    }
+
+    h2 {
+      margin-top: 48px;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 4px;
+    }
+
+    figcaption {
+      font-size: 15px;
+      margin-top: 8px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 20px 0;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 6px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f4f4f4;
+    }
+
+    .video {
+      position: relative;
+      padding-top: 56.25%;
+      border: 1px solid #ccc;
+    }
+
+    .video iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Final Project: Nudge</h1>
+  <p>Rebecca Liu, HCDE 439, Autumn 2026</p>
+
+  <figure>
+    <img src="nudge_final.jpg" alt="Nudge: an egg-shaped desk companion on a white base with four colored lights and a phone dock">
+  </figure>
+
+  <p>
+  My deadlines live in Canvas and on my phone, so I only see them when I go
+  looking, and every time I pick up my phone to check, I end up getting
+  distracted. Nudge is a desk companion that keeps me off my phone while I
+  study, and shows my upcoming Canvas deadlines so I don't have to pick up
+  my phone to check them.
+  </p>
+  <ul>
+    <li><strong>Phone dock.</strong> When I put my phone in the dock, the egg
+      turns away so I can focus. When I pick my phone up, it turns back to look
+      at me.</li>
+    <li><strong>Four lights.</strong> Each light is one assignment, with the most
+      urgent on the left. As the deadline approaches, the light changes from blue
+      to red.</li>
+    <li><strong>Pat its head.</strong> Touching the copper foil on top of the egg
+      marks the most urgent assignment as done, and its light turns off.</li>
+  </ul>
+
+<h2>Demo</h2>
+<figure>
+  <div class="video">
+    <iframe src="https://drive.google.com/file/d/1yAPf5-F1UrJP3OnEMSf1PiHwH2iAFpNr/preview" allow="autoplay" allowfullscreen></iframe>
+  </div>
+  <figcaption>
+    If the video does not load,
+    <a href="https://drive.google.com/file/d/1yAPf5-F1UrJP3OnEMSf1PiHwH2iAFpNr/view?usp=sharing">open it on Google Drive</a>.
+  </figcaption>
+</figure>
+
+<h2>Inputs and outputs</h2>
+<table>
+  <tr><th>Type</th><th>Component</th><th>What it does</th></tr>
+  <tr><td>Input 1</td><td>Photoresistor (A0)</td><td>Detects when the phone covers the dock</td></tr>
+  <tr><td>Input 2</td><td>Capacitive touch, copper foil (D4 &rarr; D2)</td><td>Detects a pat on the egg's head</td></tr>
+  <tr><td>Output 1</td><td>4 RGB LEDs + egg LED</td><td>Show deadline urgency; light up the egg's face</td></tr>
+  <tr><td>Output 2</td><td>SG90 servo (D9)</td><td>Turns the egg away from or toward me</td></tr>
+</table>
+
+<h2>Bill of materials</h2>
+<table>
+  <tr><th>Ref</th><th>Part</th><th>Qty</th><th>Purpose</th></tr>
+  <tr><td>&ndash;</td><td><a href="https://content.arduino.cc/assets/Pinout-UNOrev3_latest.pdf">Arduino Uno R3</a></td><td>1</td><td>Microcontroller</td></tr>
+  <tr><td>&ndash;</td><td>Full-size breadboard + jumper wires</td><td>1</td><td>Wiring inside the base</td></tr>
+  <tr><td>LED1&ndash;LED4</td><td>5 mm RGB LED, common cathode</td><td>4</td><td>Assignment lights (red and blue channels used)</td></tr>
+  <tr><td>LED5</td><td>5 mm white LED</td><td>1</td><td>Egg light</td></tr>
+  <tr><td>R1&ndash;R8, R11</td><td>220 &Omega; resistor</td><td>9</td><td>LED current limiting</td></tr>
+  <tr><td>R9</td><td>10 k&Omega; resistor</td><td>1</td><td>Photoresistor voltage divider</td></tr>
+  <tr><td>R10</td><td>1 M&Omega; resistor</td><td>1</td><td>Capacitive sensing</td></tr>
+  <tr><td>LDR1</td><td>Photoresistor</td><td>1</td><td>Phone dock sensor</td></tr>
+  <tr><td>E1</td><td>Copper foil tape</td><td>1</td><td>Touch electrode on the egg's head</td></tr>
+  <tr><td>M1</td><td>SG90 micro servo</td><td>1</td><td>Turns the egg</td></tr>
+  <tr><td>&ndash;</td><td>3D-printed parts (white PLA, Prusa MK4S)</td><td>5</td><td>Base, riser, top plate, turntable, egg shell</td></tr>
+  <tr><td>&ndash;</td><td>USB cable + laptop</td><td>1</td><td>Power and serial data</td></tr>
+</table>
+
+<h2>Schematic</h2>
+<figure>
+  <img src="nudge_schematic.jpg" alt="Hand-drawn schematic of Nudge: Arduino Uno with four RGB LEDs, egg LED, photoresistor, copper foil touch electrode, and servo">
+  <figcaption>
+    <p>
+      <strong>Assignment lights.</strong>
+      Each RGB LED uses only its red and blue legs, each through a 220 &Omega;
+      resistor (R1&ndash;R8): D3/D6, D7/D8, D10/D11, and D12/D13. The green
+      leg is not connected. The common cathode goes to ground.
+    </p>
+    <p>
+      <strong>Egg light.</strong>
+      A white LED inside the egg connects to D5 through R11 (220 &Omega;). The
+      egg's eyes and cheeks are printed thinner, so they glow when it is on.
+    </p>
+    <p>
+      <strong>Phone dock.</strong>
+      The photoresistor and R9 (10 k&Omega;) form a voltage divider from 5 V to
+      ground, read on A0. When the phone covers the photoresistor, its resistance
+      goes up and the voltage on A0 drops.
+    </p>
+    <p>
+      <strong>Touch sensor.</strong>
+      R10 (1 M&Omega;) connects D4 (send) to D2 (receive), and the copper foil
+      connects to D2. A finger on the foil adds capacitance, so D2 takes longer
+      to change.
+    </p>
+    <p>
+      <strong>Servo.</strong>
+      The SG90 signal wire connects to D9, with power from 5 V and ground.
+    </p>
+  </figcaption>
+</figure>
+
+<h2>Circuit</h2>
+<figure>
+  <img src="nudge_circuit_1.jpg" alt="Overview of the Arduino and breadboard inside Nudge's base">
+  <figcaption>
+    Overview: the Uno and breadboard sit inside the base, under the riser and top plate.
+  </figcaption>
+</figure>
+
+<figure>
+  <img src="nudge_circuit_2.jpg" alt="Four RGB LEDs wired on the breadboard with 220 ohm resistors">
+  <figcaption>
+    Assignment lights: each RGB LED's red and blue legs go through a 220 &Omega; resistor
+    to its pins, and the long leg goes to the ground rail.
+  </figcaption>
+</figure>
+
+<figure>
+  <img src="nudge_circuit_3.jpg" alt="Photoresistor and touch sensor wiring">
+  <figcaption>
+    Sensors: the photoresistor (A0, 10 k&Omega;) and the touch sensor (D4 &rarr; 1 M&Omega; &rarr; D2)
+    reach the top plate through male-to-female jumper wires.
+  </figcaption>
+</figure>
+
+<figure>
+  <img src="nudge_circuit_4.jpg" alt="Close-up of the breadboard wiring">
+  <figcaption>
+    Close-up of the breadboard wiring. Every LED channel's wire, resistor, and Arduino
+    jumper sit in the same breadboard column.
+  </figcaption>
+</figure>
+
+<h2>3D models</h2>
+  <p>
+    I modeled Nudge in Rhino and printed it in white PLA on a Prusa MK4S.
+    Download the STL files:
+  </p>
+  <ul>
+    <li><a href="stl/nudge_1_base_tray.stl" download>Base tray</a> &ndash; holds the Arduino and breadboard, with holes for the four LEDs and the USB cable</li>
+    <li><a href="stl/nudge_5_riser_80mm.stl" download>80 mm riser</a> &ndash; sits between the base and the top plate to give the wires room</li>
+    <li><a href="stl/nudge_2_top_plate.stl" download>Top plate</a> &ndash; the phone dock and the servo mount</li>
+    <li><a href="stl/nudge_4_turntable.stl" download>Turntable</a> &ndash; attaches to the servo horn and holds the egg light</li>
+    <li><a href="stl/nudge_3_egg_shell.stl" download>Egg shell</a> &ndash; thin-wall face that glows, with a spot for the copper foil on top</li>
+  </ul>
+
+<h2>How it works</h2>
+  <p>
+    <strong>Deadline lights.</strong>
+    The code turns the hours left into an urgency value from 0 (far away) to 1
+    (due), then mixes red and blue with that value. The Uno only has six hardware
+    PWM pins, so I used the SoftPWM library to fade all eight LED channels. I also
+    used gamma correction (<code>pow(u, 2.2)</code>) so the fade looks even to the eye.
+  </p>
+  <p>
+    <strong>Phone dock.</strong>
+    At startup, the code measures the normal light level. When the reading drops
+    below 75% of it, the phone is docked. It only counts as picked up once the light
+    rises well above the darkest docked reading, which stops it from flickering
+    between states.
+  </p>
+  <p>
+    <strong>Turning the egg.</strong>
+    When the phone is docked, the servo turns the egg away. When I pick it up, the egg
+    turns back to face me. The servo moves one degree every 15 ms using
+    <code>millis()</code> instead of <code>delay()</code>, so the lights keep
+    updating while it moves.
+  </p>
+  <p>
+    <strong>Pat its head.</strong>
+    Not touching the foil reads about 0&ndash;60. A light pat through the foil's
+    cover reads about 200, and a firm press reads in the thousands. The threshold
+    is 100. Above it, the leftmost light that is still on turns off.
+  </p>
+
+<h2>Code</h2>
+  <p>
+    For testing and the demo, <code>DEMO_SPEED</code> makes one real second equal
+    one hour, so the whole blue-to-red fade happens in under two minutes. For real
+    use, it would be 1.0.
+  </p>
+  <pre><code>// Load the servo, software PWM, and capacitive touch libraries.
+#include &lt;Servo.h&gt;
+#include &lt;SoftPWM.h&gt;
+#include &lt;CapacitiveSensor.h&gt;
+
+// ============ Settings ============
+// The RGB LEDs are common cathode (long leg to ground).
+const bool  COMMON_ANODE    = false;
+
+// Servo angle when the egg faces me.
+const int   ANGLE_FACE      = 90;
+
+// Servo angle when the egg turns away.
+const int   ANGLE_AWAY      = 10;
+
+// Touch readings above this count as a pat on the head.
+const long  TOUCH_THRESHOLD = 100;
+
+// Light below 75% of the normal level means the phone is docked.
+const float DOCK_RATIO      = 0.75;
+
+// Demo speed: 1 real second = 1 hour of deadline time (1.0 = real time).
+const float DEMO_SPEED = 3600.0;
+
+// This many hours left or more shows fully blue.
+const float FAR_HOURS  = 100;
+
+// This many hours left or less shows fully red.
+const float NEAR_HOURS = 0;
+
+// The blue LED die is brighter, so scale it down.
+const float BLUE_SCALE = 0.6;
+
+// Hours left for each assignment, entered by hand for testing.
+float hoursLeft[4] = {25, 50, 75, 100};
+
+// Tracks which assignments are marked done.
+bool  done[4]      = {false, false, false, false};
+
+// ============ Pins ============
+// {red, blue} pins for each assignment light, left to right.
+const int LED_PINS[4][2] = {{3, 6}, {7, 8}, {10, 11}, {12, 13}};
+
+// The white LED inside the egg.
+const int EGG_LED_PIN = 5;
+
+// The servo that turns the egg.
+const int SERVO_PIN   = 9;
+
+// The photoresistor in the phone dock.
+const int LIGHT_PIN   = A0;
+
+// Create the servo object.
+Servo servo;
+
+// Use D4 to send and D2 to read the copper foil, through a 1 MΩ resistor.
+CapacitiveSensor touch(4, 2);
+
+// Normal light level with no phone on the dock.
+float lightBaseline = 0;
+
+// Darkest reading while docked, used to detect pickup.
+int   dockedMin = 1023;
+
+// Whether the phone is on the dock.
+bool  phoneDocked = false;
+
+// Current servo angle, moved one degree at a time.
+float servoPos = ANGLE_FACE;
+
+// Current brightness of the egg light.
+int   eggBrightness = 0;
+
+// Timestamps for non-blocking timing with millis().
+unsigned long lastTick = 0, lastServoStep = 0, lastTouch = 0;
+
+// Write a brightness value to one LED pin.
+void writeLed(int pin, int value) {
+  // Flip the value if the LEDs are common anode.
+  SoftPWMSet(pin, COMMON_ANODE ? 255 - value : value);
+}
+
+// Turn off every assignment light.
+void allLedsOff() {
+  for (int i = 0; i &lt; 4; i++) {
+    writeLed(LED_PINS[i][0], 0);
+    writeLed(LED_PINS[i][1], 0);
+  }
+}
+
+// Convert hours left to urgency: 0 = plenty of time, 1 = due.
+float urgencyFor(float h) {
+  if (h &lt;= NEAR_HOURS) return 1.0;
+  if (h &gt;= FAR_HOURS)  return 0.0;
+  return (FAR_HOURS - h) / (FAR_HOURS - NEAR_HOURS);
+}
+
+// Set each light's color from its urgency.
+void updateLeds() {
+  for (int i = 0; i &lt; 4; i++) {
+    // A finished assignment stays off.
+    if (done[i]) {
+      writeLed(LED_PINS[i][0], 0);
+      writeLed(LED_PINS[i][1], 0);
+      continue;
+    }
+
+    // Get the urgency for this assignment.
+    float u = urgencyFor(hoursLeft[i]);
+
+    // Use gamma correction so the fade looks even to the eye.
+    float r = pow(u, 2.2);
+    float b = pow(1 - u, 2.2) * BLUE_SCALE;
+
+    // Mix red and blue: more red as the deadline gets closer.
+    writeLed(LED_PINS[i][0], (int)(r * 255));
+    writeLed(LED_PINS[i][1], (int)(b * 255));
+  }
+}
+
+// At startup, flash each light red then blue to check the wiring.
+void ledSelfTest() {
+  for (int i = 0; i &lt; 4; i++) {
+    allLedsOff(); writeLed(LED_PINS[i][0], 255); delay(400);
+    allLedsOff(); writeLed(LED_PINS[i][1], 255); delay(400);
+  }
+  allLedsOff();
+}
+
+// Pat its head: turn off the leftmost (most urgent) light that is still on.
+void markMostUrgentDone() {
+  for (int i = 0; i &lt; 4; i++) {
+    if (!done[i]) {
+      done[i] = true;
+      Serial.print("Task done! light ");
+      Serial.println(i + 1);
+      return;
+    }
+  }
+}
+
+// Read deadlines from the laptop over USB, e.g. "D,5,20,40,70" (hours left).
+void readSerial() {
+  // Do nothing if no message has arrived.
+  if (!Serial.available()) return;
+
+  // Read one line and ignore it unless it starts with "D".
+  String line = Serial.readStringUntil('\n');
+  if (!line.startsWith("D")) return;
+
+  // Split the numbers after each comma into hoursLeft.
+  int n = 0, start = line.indexOf(',');
+  while (start != -1 &amp;&amp; n &lt; 4) {
+    int next = line.indexOf(',', start + 1);
+    String part = (next == -1) ? line.substring(start + 1) : line.substring(start + 1, next);
+    hoursLeft[n] = part.toFloat();
+    done[n] = false;
+    n++;
+    start = next;
+  }
+
+  // Turn off lights with no assignment.
+  for (int i = n; i &lt; 4; i++) done[i] = true;
+
+  // Sort so the most urgent assignment is on the left.
+  for (int i = 0; i &lt; n; i++)
+    for (int j = i + 1; j &lt; n; j++)
+      if (hoursLeft[j] &lt; hoursLeft[i]) {
+        float t = hoursLeft[i];
+        hoursLeft[i] = hoursLeft[j];
+        hoursLeft[j] = t;
+      }
+}
+
+// Initialize the pins, libraries, and sensors.
+void setup() {
+  // Open the serial connection for deadlines and testing.
+  Serial.begin(9600);
+  Serial.setTimeout(50);
+
+  // Start software PWM so any pin can fade.
+  SoftPWMBegin();
+
+  // Set the egg light as an output.
+  pinMode(EGG_LED_PIN, OUTPUT);
+
+  // Attach the servo and face the egg toward me.
+  servo.attach(SERVO_PIN);
+  servo.write(ANGLE_FACE);
+
+  // Turn off auto-calibration and give touch readings enough time.
+  touch.set_CS_AutocaL_Millis(0xFFFFFFFF);
+  touch.set_CS_Timeout_Millis(500);
+
+  // Check that every light works.
+  ledSelfTest();
+
+  // Measure the normal light level with NO phone on the dock.
+  long sum = 0;
+  for (int i = 0; i &lt; 20; i++) {
+    sum += analogRead(LIGHT_PIN);
+    delay(10);
+  }
+  lightBaseline = sum / 20.0;
+
+  // Start the deadline clock.
+  lastTick = millis();
+}
+
+// Update deadlines, sensors, servo, and lights.
+void loop() {
+  // Get the current time once per loop.
+  unsigned long now = millis();
+
+  // Check for new deadlines from the laptop.
+  readSerial();
+
+  // 1. Count down each deadline by the time that passed.
+  float dtHours = (now - lastTick) / 1000.0 * DEMO_SPEED / 3600.0;
+  lastTick = now;
+  for (int i = 0; i &lt; 4; i++) hoursLeft[i] -= dtHours;
+  updateLeds();
+
+  // 2. Detect the phone on the dock.
+  int light = analogRead(LIGHT_PIN);
+  if (!phoneDocked) {
+    // Docked when the light drops below 75% of normal.
+    if (light &lt; lightBaseline * DOCK_RATIO) {
+      phoneDocked = true;
+      dockedMin = light;
+    } else {
+      // Slowly follow the room's light while undocked.
+      lightBaseline = lightBaseline * 0.995 + light * 0.005;
+    }
+  } else {
+    // Remember the darkest reading while docked.
+    if (light &lt; dockedMin) dockedMin = light;
+
+    // Picked up only when the light rises well above that, so it doesn't flicker.
+    if (light &gt; dockedMin * 1.5 + 5) {
+      phoneDocked = false;
+      lightBaseline = light;
+    }
+  }
+
+  // 3. Turn the egg one degree every 15 ms so it moves smoothly.
+  int targetAngle = phoneDocked ? ANGLE_AWAY : ANGLE_FACE;
+  if (now - lastServoStep &gt; 15) {
+    lastServoStep = now;
+    if (servoPos &lt; targetAngle) servoPos++;
+    if (servoPos &gt; targetAngle) servoPos--;
+    servo.write((int)servoPos);
+  }
+
+  // 4. Fade the egg light up and keep it fully on.
+  int targetGlow = 255;
+  if (eggBrightness &lt; targetGlow) eggBrightness += 3;
+  eggBrightness = constrain(eggBrightness, 0, 255);
+  analogWrite(EGG_LED_PIN, eggBrightness);
+
+  // 5. Read the copper foil using 10 samples.
+  long t = touch.capacitiveSensor(10);
+
+  // A pat above the threshold marks the most urgent task done (once per 0.8 s).
+  if (t &gt; TOUCH_THRESHOLD &amp;&amp; now - lastTouch &gt; 800) {
+    lastTouch = now;
+    markMostUrgentDone();
+  }
+}
+</code></pre>
+
+<h2>Limitations and next steps</h2>
+  <p>
+    Nudge is meant to turn Canvas deadlines into hours left, but right now I enter
+    the hours by hand in the code. During testing, I also sped up time so I could
+    watch the lights change in minutes instead of days. It is not pulling live data
+    from Canvas yet.
+  </p>
+  <p>
+    Canvas can export a student's calendar as an <code>.ics</code> feed
+    (Calendar &rarr; Calendar Feed). A short Python script on my laptop could read
+    that feed, calculate the hours left for the next four assignments, and send
+    them to the Arduino as <code>D,5,20,40,70</code>. The Arduino code can already
+    receive that message, so the missing piece is the laptop script. Nudge also
+    only works while plugged into my laptop over USB.
+  </p>
+
+<h2>AI use</h2>
+  <p>
+    I used Claude as a helper during this project. I knew the Uno only has six
+    PWM pins, so not all eight LED channels could fade from blue to red. Claude
+    suggested installing the SoftPWM library, which lets any pin fade. It also
+    helped me write and debug parts of the code, such as why the touch sensor
+    wasn't responding and why the wrong light turned off when I patted its head.
+    I wired, tested, and tuned everything on the real hardware myself, like the
+    touch threshold and the dock sensitivity. Next time, I would check the pin
+    limits before planning how many LEDs to use.
+  </p>
+
+<h2>Process</h2>
+
+  <h3>1. From a nodding lamp to an egg</h3>
+  <p>
+    My first idea was a desk lamp that nods toward me as deadlines get closer.
+    While sketching it, I realized that a lamp that moves can't also light my desk
+    well. So I changed the form to an egg-shaped desk companion. It doesn't need to
+    light anything, so all of its movement can be about expression: turning away to
+    let me focus, and turning back to look at me when I pick up my phone.
+  </p>
+  <figure>
+    <img src="process_concept.jpg" alt="Nudge proposal slide with concept sketch, timeline, and bill of materials">
+    <figcaption>
+      My proposal slide. The plan used NeoPixels and the Canvas API; in the final build
+      I used regular RGB LEDs and entered deadlines by hand.
+    </figcaption>
+  </figure>
+
+  <h3>2. Modeling and printing: third time's the charm</h3>
+  <p>
+    I modeled the body in five parts: a base, a top plate with the phone dock, a
+    turntable on the servo, and an egg shell. The egg's face is built into the
+    shell: the eyes and cheeks are thinner on the inside, so they glow when the
+    light inside turns on.
+  </p>
+  <p>
+    Printing took three tries. My first version is shown below. The second version
+    failed completely: the base and top plate are large and thin, and the corners
+    warped up off the bed, so the lab staff threw it away. I added small "mouse ears"
+    on each corner to hold them down, and the third print finally worked. Honestly, at
+    that point I thought I was almost done: once it printed, it would just come
+    together.
+  </p>
+  <figure>
+    <img src="process_print.jpg" alt="First version of the printed base and top plate">
+    <figcaption>
+      My first version of the base and top plate. I don't have a photo of the second
+      version, because it warped so badly that the lab staff threw it away.
+    </figcaption>
+  </figure>
+
+  <h3>3. The lid wouldn't close</h3>
+  <p>
+    It didn't come together. When I put the Arduino and breadboard inside, the
+    jumper wires stood much taller than I expected. Every time I tried to put the
+    top plate on, it wouldn't close. Instead of reprinting the whole base, I
+    designed an 80 mm riser that sits between the base and the top plate to give
+    the electronics more room.
+  </p>
+  <figure>
+    <img src="process_riser.jpg" alt="The riser between the base and the top plate">
+  </figure>
+
+  <h3>4. The riser created new problems</h3>
+  <p>
+    The riser fixed the lid, but it also moved everything on the top plate much
+    farther away from the breadboard. The photoresistor in the phone dock, the light
+    inside the egg, and the copper foil on its head could no longer reach the
+    breadboard directly. I glued the photoresistor into the top plate and used
+    male-to-female jumper wires to extend its legs down to the breadboard, and did
+    the same for the egg light and the copper foil.
+  </p>
+
+  <h3>5. Debugging the touch sensor</h3>
+  <p>
+    The hardest bug was the copper foil. When I tested it on its own, touching it
+    gave readings in the thousands, so I set the threshold to 1000. But once it was
+    installed, it kept not responding. Looking at the Serial Monitor again, I saw
+    that a normal pat through the foil's plastic cover only reached about 200, while
+    not touching it stayed under 60. I lowered the threshold to 100, and it finally
+    responded every time.
+  </p>
+
+<h2>What I learned</h2>
+  <p>
+    <strong>Every time I solved one problem, a new one showed up.</strong>
+    When the third print worked, I thought I was done. Then the lid wouldn't close.
+    The riser fixed the lid, but then my sensors couldn't reach the breadboard.
+    Fixing that led me to the touch sensor not responding.
+  </p>
+  <p>
+    Some things can't be perfect before you've actually built them. You can only
+    find these problems by making the thing, so the real work is iterating: build,
+    test, find what breaks, and fix it, again and again. Nudge isn't perfect, but
+    I did my best, and each round made it better.
+  </p>
+
+<h2>What I'd change with more time</h2>
+  <p>
+    I'd move the circuit off the breadboard and solder it onto a board. The
+    breadboard and its jumper wires are what pushed the lid up and made me add the
+    80 mm riser, so a soldered circuit would let Nudge sit much lower on the desk.
+    I'd also connect it to Canvas for real, using the calendar feed described in
+    Limitations, so the lights follow my actual deadlines. With the time I had
+    before the final demo, this version was the best design I could build, and it
+    works.
+  </p>
+
+</body>
+</html>
